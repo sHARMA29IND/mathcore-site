@@ -1,65 +1,24 @@
 (function () {
-  const loggedOut = document.getElementById("logged-out");
-  const loggedIn = document.getElementById("logged-in");
-  const meInfo = document.getElementById("me-info");
-  const signupForm = document.getElementById("signup-form");
-  const loginForm = document.getElementById("login-form");
-  const logoutBtn = document.getElementById("logout-btn");
-
+  const $ = (i) => document.getElementById(i), out_ = $("logged-out"), in_ = $("logged-in"), signupForm = $("signup-form"), loginForm = $("login-form");
+  const post = (u, d) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
   async function refresh() {
-    const res = await fetch("/api/account/me");
-    const out = await res.json().catch(() => ({ authenticated: false }));
-    if (out.authenticated) {
-      loggedOut.style.display = "none";
-      loggedIn.style.display = "block";
-      meInfo.textContent = `Signed in as ${out.email}${out.verified ? "" : " (unverified)"}. Account created ${new Date(out.created_at).toLocaleDateString()}.`;
-    } else {
-      loggedOut.style.display = "block";
-      loggedIn.style.display = "none";
-    }
+    const out = await (await fetch("/api/account/me")).json().catch(() => ({ authenticated: false }));
+    out_.style.display = out.authenticated ? "none" : "block";
+    in_.style.display = out.authenticated ? "block" : "none";
+    if (out.authenticated) $("me-info").textContent = `Signed in as ${out.email}${out.verified ? "" : " (unverified)"}. Account created ${new Date(out.created_at).toLocaleDateString()}.`;
   }
-
-  signupForm.addEventListener("submit", async (ev) => {
+  const submit = (form, id, busy, fail, url, fields, ok) => form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
-    const status = document.getElementById("signup-status");
-    status.textContent = "Creating account…"; status.className = "form-status";
-    const data = { email: signupForm.email.value, password: signupForm.password.value, website: signupForm.website.value };
+    const s = $(id);
+    s.textContent = busy; s.className = "form-status";
+    const bad = (m) => { s.textContent = m; s.className = "form-status err"; };
     try {
-      const res = await fetch("/api/account/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      const out = await res.json().catch(() => ({}));
-      if (res.ok && out.ok) {
-        status.textContent = out.note || "Account created.";
-        status.className = "form-status ok";
-        signupForm.reset();
-      } else {
-        status.textContent = out.error || "Could not create account.";
-        status.className = "form-status err";
-      }
-    } catch { status.textContent = "Could not create account."; status.className = "form-status err"; }
+      const res = await post(url, Object.fromEntries(fields.map((f) => [f, form[f].value]))), out = await res.json().catch(() => ({}));
+      res.ok && out.ok ? ok(s, out) : bad(out.error || fail);
+    } catch { bad(fail); }
   });
-
-  loginForm.addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const status = document.getElementById("login-status");
-    status.textContent = "Logging in…"; status.className = "form-status";
-    const data = { email: loginForm.email.value, password: loginForm.password.value };
-    try {
-      const res = await fetch("/api/account/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      const out = await res.json().catch(() => ({}));
-      if (res.ok && out.ok) {
-        status.textContent = ""; loginForm.reset();
-        refresh();
-      } else {
-        status.textContent = out.error || "Could not log in.";
-        status.className = "form-status err";
-      }
-    } catch { status.textContent = "Could not log in."; status.className = "form-status err"; }
-  });
-
-  logoutBtn.addEventListener("click", async () => {
-    await fetch("/api/account/logout", { method: "POST" });
-    refresh();
-  });
-
+  submit(signupForm, "signup-status", "Creating account…", "Could not create account.", "/api/account/signup", ["email", "password", "website"], (s, out) => { s.textContent = out.note || "Account created."; s.className = "form-status ok"; signupForm.reset(); });
+  submit(loginForm, "login-status", "Logging in…", "Could not log in.", "/api/account/login", ["email", "password"], (s) => { s.textContent = ""; loginForm.reset(); refresh(); });
+  $("logout-btn").addEventListener("click", async () => { await fetch("/api/account/logout", { method: "POST" }); refresh(); });
   refresh();
 })();
