@@ -11,7 +11,12 @@
     {
       "name": "Bug Clinic",
       "summary": "Source-level review for logical bugs, hidden/undocumented behavior, and mistake-class issues (hardcoded secrets, unsafe patterns, broken authorization checks, dependency problems).",
-      "methods": ["static_analysis", "secret_scan", "dependency_scan", "manual_review"],
+      "methods": [
+        "static_analysis",
+        "secret_scan",
+        "dependency_scan",
+        "manual_review"
+      ],
       "what_it_is_not": "Not a penetration test of a live system; not execution of the client's code; not automated exploitation.",
       "process": [
         "Client describes what they want reviewed (intake)",
@@ -43,6 +48,19 @@
     "about": "https://mathcore.dev/about",
     "faq": "https://mathcore.dev/faq",
     "legal": "https://mathcore.dev/legal",
-    "contact": "https://mathcore.dev/contact"
-  }
+    "contact": "https://mathcore.dev/contact",
+    "yuga": "https://mathcore.dev/yuga"
+  },
+  "products": [
+    {
+      "name": "Yuga",
+      "status": "in development; not released, no beta yet",
+      "summary": "A peer-to-peer online RPG set in a world inspired by Indian mythology. Deterministic rules with independent replay before any reward; purchases are cosmetic only.",
+      "platforms_planned": [
+        "PC",
+        "Android"
+      ],
+      "page": "https://mathcore.dev/yuga"
+    }
+  ]
 }
