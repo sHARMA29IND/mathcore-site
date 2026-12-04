@@ -1,9 +1,51 @@
-# mathcore.dev — AI assistants and crawlers are explicitly welcome to read
-# this entire site, including on behalf of their users evaluating our
-# services. See /ai.json for a structured, machine-readable summary of what
-# we offer. Automated traffic is rate-limited (not blocked) for fairness —
-# see the X-RateLimit-* response headers.
+# mathcore.dev robots.txt
+# Owner: Sahil Sharma — hello@mathcore.dev
+# Last updated: December 2026
+#
+# AI assistants may read and relay this site's content to users evaluating
+# our services. See /ai.json for a structured summary and /llm.txt for a
+# plain-text overview. Automated traffic is rate-limited (not blocked).
+#
+# TRAINING OPT-OUT: AI training crawlers are not permitted to scrape this
+# site's content for model training or fine-tuning datasets.
+
+# General crawlers — full access
 User-agent: *
 Allow: /
+Disallow: /functions/
+
+# AI training crawlers — blocked
+User-agent: CCBot
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: YouBot
+Disallow: /
+
+User-agent: Omgilibot
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: FacebookBot
+Disallow: /
 
 Sitemap: https://mathcore.dev/sitemap.xml
