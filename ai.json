@@ -49,7 +49,8 @@
     "faq": "https://mathcore.dev/faq",
     "legal": "https://mathcore.dev/legal",
     "contact": "https://mathcore.dev/contact",
-    "yuga": "https://mathcore.dev/yuga"
+    "yuga": "https://mathcore.dev/yuga",
+    "human_style_writer": "https://mathcore.dev/human-style-writer"
   },
   "products": [
     {
@@ -61,6 +62,13 @@
         "Android"
       ],
       "page": "https://mathcore.dev/yuga"
+    },
+    {
+      "name": "Human Style Writer",
+      "status": "live",
+      "summary": "A browser-based linter that audits prose for 10 mechanical tells in AI-generated writing: flat sentence rhythm, buzzwords, contrastive loops, trailing participles, heavy signposting, em-dash overuse, nominalizations, and forced triads. Runs entirely client-side. A Python CLI version with structured JSON output and a full 106-point rubric is available on GitHub.",
+      "page": "https://mathcore.dev/human-style-writer",
+      "source": "https://github.com/sHARMA29IND/human-style-writer"
     }
   ]
 }

@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Style Writer — Mathcore</title>
+<meta name="description" content="Paste any AI-generated draft and check it for mechanical tells: flat sentence rhythm, buzzwords, contrastive loops, trailing participles, heavy signposting. Free, runs in your browser.">
+<link rel="canonical" href="https://mathcore.dev/human-style-writer">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mathcore">
+<meta property="og:title" content="Human Style Writer — Mathcore">
+<meta property="og:description" content="Audit AI-generated prose for mechanical tells. Runs in your browser, nothing is sent anywhere.">
+<meta property="og:url" content="https://mathcore.dev/human-style-writer">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Human Style Writer — Mathcore">
+<meta name="twitter:description" content="Audit AI-generated prose for mechanical tells. Runs in your browser.">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="ai-info" href="/ai.json">
+<style>
+  /* ── Tool area ── */
+  .tool-section {
+    padding: 36px 20px 56px;
+    border-top: 1px solid var(--border);
+  }
+
+  .tool-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    max-width: 860px;
+  }
+
+  .tool-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .tool-bar-label {
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .tool-bar select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--fg);
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 0.88rem;
+  }
+  .tool-bar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .tool-wc {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .tool-clear {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    padding: 5px 12px;
+    font: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .tool-clear:hover { color: var(--fg); border-color: var(--fg); }
+
+  #hsw-input {
+    width: 100%;
+    min-height: 220px;
+    background: transparent;
+    border: none;
+    color: var(--fg);
+    padding: 18px 20px;
+    font: 15px/1.7 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    resize: vertical;
+    display: block;
+  }
+  #hsw-input:focus { outline: none; }
+  #hsw-input::placeholder { color: var(--muted); }
+
+  /* ── Results ── */
+  #hsw-results {
+    border-top: 1px solid var(--border);
+    padding: 20px;
+    display: none;
+  }
+  #hsw-results.visible { display: block; }
+
+  .hsw-verdict-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .hsw-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .hsw-badge.pass { background: rgba(95,211,160,0.12); color: var(--accent); border: 1px solid rgba(95,211,160,0.3); }
+  .hsw-badge.fail { background: rgba(224,119,109,0.12); color: #e0776d; border: 1px solid rgba(224,119,109,0.3); }
+
+  .hsw-metrics {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .hsw-metric {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .hsw-metric strong {
+    color: var(--fg);
+    font-size: 1.05rem;
+    display: block;
+  }
+
+  .hsw-issues {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hsw-issue {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 0 16px;
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid #e0776d;
+    border-radius: 6px;
+    font-size: 0.88rem;
+  }
+  @media (max-width: 600px) {
+    .hsw-issue { grid-template-columns: 1fr; gap: 6px; }
+  }
+  .hsw-issue-rule {
+    font-family: "SF Mono", "Fira Code", ui-monospace, monospace;
+    font-size: 0.8rem;
+    color: #e0776d;
+    padding-top: 2px;
+  }
+  .hsw-issue-body {}
+  .hsw-issue-detail { color: var(--fg); margin-bottom: 4px; }
+  .hsw-issue-fix { color: var(--muted); }
+
+  .hsw-clear-msg {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 10px;
+  }
+
+  /* ── Rules table ── */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    max-width: 860px;
+    margin-top: 20px;
+  }
+  @media (max-width: 600px) { .rules-grid { grid-template-columns: 1fr; } }
+
+  .rule-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.88rem;
+  }
+  .rule-tag {
+    font-family: "SF Mono", "Fira Code", ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    white-space: nowrap;
+    padding-top: 2px;
+    min-width: 0;
+  }
+  .rule-desc { color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">mathcore<span class="dot">.dev</span></a>
+    <nav>
+      <a href="/services">Services</a>
+      <a href="/yuga">Yuga</a>
+      <a href="/human-style-writer" class="active">Writer</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/about">About</a>
+      <a href="/faq">FAQ</a>
+      <a href="/account">Account</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-intro wrap">
+    <h1>Human Style Writer</h1>
+    <p class="lede">Paste any draft below. The linter checks it against 10 rules
+      that catch the mechanical tells in AI-generated prose — flat sentence
+      rhythm, buzzword clusters, contrastive framing, and more. Everything
+      runs in your browser; nothing leaves the page.</p>
+  </section>
+
+  <div class="tool-section wrap">
+    <div class="tool-box">
+      <div class="tool-bar">
+        <span class="tool-bar-label">Profile</span>
+        <select id="hsw-profile" title="Audit profile">
+          <option value="default">Default</option>
+          <option value="technical">Technical</option>
+          <option value="fiction">Fiction</option>
+          <option value="strict">Strict</option>
+        </select>
+        <div class="tool-bar-right">
+          <span class="tool-wc" id="hsw-wc">0 words</span>
+          <button class="tool-clear" id="hsw-clear">Clear</button>
+        </div>
+      </div>
+
+      <textarea id="hsw-input"
+        placeholder="Paste your draft here — AI-generated or not — and results appear as you type."
+        spellcheck="false"></textarea>
+
+      <div id="hsw-results">
+        <div class="hsw-verdict-row">
+          <span class="hsw-badge" id="hsw-badge"></span>
+          <div class="hsw-metrics" id="hsw-metrics"></div>
+        </div>
+        <div id="hsw-issues"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="page-section wrap">
+    <h2>What gets checked</h2>
+    <p>Ten rules run on every pass. The full 106-point rubric is in the
+      <a href="https://github.com/sHARMA29IND/human-style-writer" style="color:var(--accent)">GitHub repo</a>
+      as a manual editorial reference.</p>
+    <div class="rules-grid">
+      <div class="rule-row">
+        <span class="rule-tag">low_burstiness</span>
+        <span class="rule-desc">Sentence length standard deviation too flat — metronomic rhythm where every sentence is 15–22 words.</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-tag">uniform_paragraphs</span>
+        <span class="rule-desc">Every paragraph is roughly the same size. Human writing has single-sentence punches next to dense blocks.</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-tag">alignment_buzzwords</span>
+        <span class="rule-desc">RLHF-era clichés: <em>delve, tapestry, pivotal, nuanced, seamless, leverage, foster, robust</em>.</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-tag">hedges_and_scaffolding</span>
+        <span class="rule-desc">Filler openers: "It is important to note…", "In today's fast-paced world…".</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-tag">contrastive_loop</span>
+        <span class="rule-desc">"Not just X, but Y" and "it isn't about X — it's about Y" framing loops.</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-tag">trailing_participle</span>
+        <span class="rule-desc">Sentences that trail off with ", highlighting…", ", ensuring…", ", fostering…".</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-tag">heavy_signposting</span>
+        <span class="rule-desc">High density of <em>Moreover, Furthermore, Additionally, Ultimately, In conclusion</em>.</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-tag">em_dash_overuse</span>
+        <span class="rule-desc">Too many em-dashes per 100 words — a hallmark of agent-generated text.</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-tag">nominalizations</span>
+        <span class="rule-desc">Abstract nouns over verbs: <em>utilization, implementation, optimization, leveraging</em>.</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-tag">rule_of_three_triads</span>
+        <span class="rule-desc">Forced adjective triplets — "reliable, scalable, and efficient" dropped in whenever structure runs out.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap contact">
+    <h2>Use it offline or in an agent loop</h2>
+    <p>The Python CLI version returns structured JSON, runs with no
+      dependencies beyond stdlib, and works in CI pipelines or automated
+      rewrite loops against any OpenAI-compatible endpoint.</p>
+    <div class="ctas" style="margin-top: 18px;">
+      <a class="cta" href="https://github.com/sHARMA29IND/human-style-writer" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer wrap">
+  <p>&copy; 2026 Mathcore. All rights reserved.</p>
+  <p><a href="/about">About</a> &middot; <a href="/faq">FAQ</a> &middot; <a href="/legal">Legal</a> &middot; <a href="/account">Account</a> &middot; <a href="/contact">Contact</a></p>
+</footer>
+
+<script>
+(function () {
+  const PROFILES = {
+    default:   { minStdev: 4.5, maxSignpostPer100: 0.8, maxEmDashPer100: 1.2, minParaStdev: 3.0 },
+    technical: { minStdev: 3.5, maxSignpostPer100: 1.2, maxEmDashPer100: 1.5, minParaStdev: 2.0 },
+    fiction:   { minStdev: 6.0, maxSignpostPer100: 0.4, maxEmDashPer100: 2.5, minParaStdev: 4.0 },
+    strict:    { minStdev: 5.5, maxSignpostPer100: 0.4, maxEmDashPer100: 0.8, minParaStdev: 4.0 },
+  };
+
+  const BUZZWORDS = [
+    /\bdelve\b/gi, /\btapestry\b/gi, /\bpivotal\b/gi, /\bnuanced\b/gi,
+    /\bseamless(?:ly)?\b/gi, /\blandscape\b/gi, /\bfoster(?:ing|s)?\b/gi,
+    /\bsynergy\b/gi, /\brobust\b/gi, /\bleverage[sd]?\b/gi,
+  ];
+  const NOMINALIZATIONS = [
+    /\butilization\b/gi, /\bimplementation\b/gi, /\boptimization\b/gi,
+    /\bstreamlining\b/gi, /\bfacilitation\b/gi, /\bempowerment\b/gi,
+  ];
+  const HEDGES = [
+    /\bit is important to note\b/gi,
+    /\bit is worth noting\b/gi,
+    /\bin today'?s (fast-paced|rapidly evolving|modern)\b/gi,
+    /\bneeds? no introduction\b/gi,
+    /\bwithout (further ado|further delay)\b/gi,
+  ];
+  const CONTRASTIVE = [
+    /\bnot just .{1,60}, but\b/gi,
+    /\bit isn'?t (just |about )?[^,]{1,60}[,—–].{0,40}it'?s (about )?\b/gi,
+    /\bnot (merely|simply|only) .{1,60}, but (rather )?\b/gi,
+  ];
+  const TRAILING_PARTICIPLES = [
+    /, (highlighting|ensuring|fostering|demonstrating|showcasing|underlining|reinforcing|emphasizing|signaling|reflecting)[^.!?]{0,80}[.!?]/gi,
+  ];
+  const SIGNPOST_RE = /\b(moreover|furthermore|additionally|consequently|therefore|thus|nevertheless|nonetheless|ultimately|in conclusion|to summarize|in summary|in essence)\b/gi;
+
+  function wordCount(t) { return (t.match(/\b\w+\b/g) || []).length; }
+  function sentences(t) { return (t.match(/[^.!?]+[.!?]+/g) || []); }
+  function sentLens(t) { return sentences(t).map(s => (s.match(/\b\w+\b/g)||[]).length).filter(n=>n>0); }
+  function paraLens(t) { return t.split(/\n\s*\n/).map(p=>wordCount(p)).filter(n=>n>0); }
+  function stdev(a) {
+    if (a.length < 2) return 0;
+    const m = a.reduce((s,v)=>s+v,0)/a.length;
+    return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length);
+  }
+  function countAll(t, pats) {
+    let n=0; for (const p of pats){const m=t.match(p);if(m)n+=m.length;} return n;
+  }
+
+  function audit(text, prof) {
+    const cfg = PROFILES[prof] || PROFILES.default;
+    const words = wordCount(text);
+    const sl = sentLens(text);
+    const pl = paraLens(text);
+    const sentStdev = stdev(sl);
+    const paraStdev = stdev(pl);
+    const emDashes = (text.match(/[—–]/g)||[]).length;
+    const signposts = countAll(text,[SIGNPOST_RE]);
+    const per100 = words >= 1 ? 100/words : 0;
+    const issues = [];
+
+    if (sl.length >= 6 && sentStdev < cfg.minStdev)
+      issues.push({ rule:'low_burstiness',
+        detail:`Sentence length stdev is ${sentStdev.toFixed(1)} across ${sl.length} sentences (target ≥ ${cfg.minStdev}).`,
+        fix:'Mix short 4–7 word sentences with longer clauses.' });
+
+    if (pl.length >= 3 && paraStdev < cfg.minParaStdev)
+      issues.push({ rule:'uniform_paragraphs',
+        detail:`Paragraph length stdev is ${paraStdev.toFixed(1)} across ${pl.length} paragraphs (target ≥ ${cfg.minParaStdev}).`,
+        fix:'Allow single-sentence paragraphs next to dense multi-sentence blocks.' });
+
+    const buzzHits = [];
+    for (const p of BUZZWORDS){const m=text.match(p);if(m)buzzHits.push(...m.map(w=>w.toLowerCase()));}
+    if (buzzHits.length)
+      issues.push({ rule:'alignment_buzzwords',
+        detail:`Found ${buzzHits.length} cliché(s): ${[...new Set(buzzHits)].slice(0,5).join(', ')}.`,
+        fix:'Replace with the specific action, number, or concrete noun.' });
+
+    const hedgeHits = countAll(text, HEDGES);
+    if (hedgeHits)
+      issues.push({ rule:'hedges_and_scaffolding',
+        detail:`Found ${hedgeHits} filler opener(s).`,
+        fix:'Cut the opener and start the sentence on the actual claim.' });
+
+    const contrastHits = countAll(text, CONTRASTIVE);
+    if (contrastHits)
+      issues.push({ rule:'contrastive_loop',
+        detail:`Found ${contrastHits} "not just X, but Y" pivot(s).`,
+        fix:'State the positive claim directly instead of framing it as a correction.' });
+
+    const partHits = countAll(text, TRAILING_PARTICIPLES);
+    if (partHits)
+      issues.push({ rule:'trailing_participle',
+        detail:`Found ${partHits} trailing participial clause(s).`,
+        fix:'End the sentence at the main clause. Move the observation to its own sentence or cut it.' });
+
+    if (words >= 80 && signposts*per100 > cfg.maxSignpostPer100)
+      issues.push({ rule:'heavy_signposting',
+        detail:`${signposts} signpost word(s) in ${words} words (${(signposts*per100).toFixed(2)} per 100; target ≤ ${cfg.maxSignpostPer100}).`,
+        fix:'Cut Moreover, Furthermore, Additionally, Ultimately.' });
+
+    if (words >= 50 && emDashes*per100 > cfg.maxEmDashPer100)
+      issues.push({ rule:'em_dash_overuse',
+        detail:`${emDashes} em-dash(es) in ${words} words (${(emDashes*per100).toFixed(2)} per 100; target ≤ ${cfg.maxEmDashPer100}).`,
+        fix:'Replace most with periods or commas. Keep only intentional interruptions.' });
+
+    const nomHits = [];
+    for (const p of NOMINALIZATIONS){const m=text.match(p);if(m)nomHits.push(...m.map(w=>w.toLowerCase()));}
+    if (nomHits.length)
+      issues.push({ rule:'nominalizations',
+        detail:`Found ${nomHits.length} nominalization(s): ${[...new Set(nomHits)].slice(0,4).join(', ')}.`,
+        fix:'"use" not "utilization", "build" not "implementation".' });
+
+    const triads = text.match(/\b(\w[\w\s]{0,20}),\s+(\w[\w\s]{0,20}),?\s+and\s+(\w[\w\s]{0,20})\b/g)||[];
+    if (triads.length >= 2)
+      issues.push({ rule:'rule_of_three_triads',
+        detail:`Found ${triads.length} "X, Y, and Z" adjective list(s).`,
+        fix:'Pick the most specific one, or give each its own sentence.' });
+
+    return { passed: issues.length===0, profile:prof,
+      metrics:{ words, sentences:sl.length, stdev:+sentStdev.toFixed(2), emDashes, signposts },
+      issues };
+  }
+
+  // DOM
+  const textarea  = document.getElementById('hsw-input');
+  const profSel   = document.getElementById('hsw-profile');
+  const resultsEl = document.getElementById('hsw-results');
+  const badgeEl   = document.getElementById('hsw-badge');
+  const metricsEl = document.getElementById('hsw-metrics');
+  const issuesEl  = document.getElementById('hsw-issues');
+  const wcEl      = document.getElementById('hsw-wc');
+
+  function render() {
+    const text = textarea.value.trim();
+    const words = wordCount(text);
+    wcEl.textContent = words + ' word' + (words !== 1 ? 's' : '');
+
+    if (!text || words < 20) {
+      resultsEl.classList.remove('visible');
+      return;
+    }
+
+    const r = audit(text, profSel.value);
+    resultsEl.classList.add('visible');
+
+    // Badge
+    badgeEl.className = 'hsw-badge ' + (r.passed ? 'pass' : 'fail');
+    badgeEl.textContent = r.passed ? '✓ Passed' : `✗ ${r.issues.length} issue${r.issues.length>1?'s':''} found`;
+
+    // Metrics
+    metricsEl.innerHTML = [
+      ['Words', r.metrics.words],
+      ['Sentences', r.metrics.sentences],
+      ['Length stdev', r.metrics.stdev],
+      ['Em-dashes', r.metrics.emDashes],
+    ].map(([l,v]) => `<div class="hsw-metric"><strong>${v}</strong>${l}</div>`).join('');
+
+    // Issues
+    if (r.issues.length === 0) {
+      issuesEl.innerHTML = `<p class="hsw-clear-msg">No mechanical tells found on the <em>${r.profile}</em> profile.</p>`;
+    } else {
+      issuesEl.innerHTML = `<div class="hsw-issues">${r.issues.map(i=>`
+        <div class="hsw-issue">
+          <div class="hsw-issue-rule">${i.rule}</div>
+          <div class="hsw-issue-body">
+            <div class="hsw-issue-detail">${i.detail}</div>
+            <div class="hsw-issue-fix">Fix: ${i.fix}</div>
+          </div>
+        </div>`).join('')}</div>`;
+    }
+  }
+
+  let t;
+  textarea.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 280); });
+  profSel.addEventListener('change', render);
+  document.getElementById('hsw-clear').addEventListener('click', () => {
+    textarea.value = '';
+    wcEl.textContent = '0 words';
+    resultsEl.classList.remove('visible');
+  });
+})();
+</script>
+</body>
+</html>
