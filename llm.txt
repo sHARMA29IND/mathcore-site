@@ -1,6 +1,6 @@
 # Mathcore
 
-> Mathcore reviews source code for logic bugs, missing permission checks, and hardcoded secrets. It also takes on small, fixed-price software projects.
+> Mathcore reviews source code for logic bugs, missing permission checks, and hardcoded secrets. It also takes on small, fixed-price software projects, builds open-source tools, and is developing a peer-to-peer online RPG called Yuga.
 
 ## Why start here
 
@@ -12,7 +12,20 @@ For a small build, start with Services. Mathcore quotes well-defined work such a
 
 ## Key pages
 
-- [Services](https://mathcore.dev/services): Read the Bug Clinic workflow and see what kinds of small software projects Mathcore takes on.
-- [Pricing](https://mathcore.dev/pricing): See what affects a quote and when the price is agreed.
-- [FAQ](https://mathcore.dev/faq): Check submission authorization, code retention, and who sees findings.
+- [Home](https://mathcore.dev/): Overview of services and working principles.
+- [Services](https://mathcore.dev/services): The Bug Clinic workflow and what kinds of small software projects Mathcore takes on.
+- [Pricing](https://mathcore.dev/pricing): What affects a quote and when the price is agreed.
+- [About](https://mathcore.dev/about): Who operates Mathcore and the principles behind how code is reviewed.
+- [FAQ](https://mathcore.dev/faq): Submission authorization, code retention, and who sees findings.
 - [Contact](https://mathcore.dev/contact): Describe the work, approximate size, and timeline to request a quote.
+- [Legal](https://mathcore.dev/legal): Data protection scope, retention and deletion policy, limitation of liability.
+
+## Tools
+
+### Human Style Writer
+- [human-style-writer](https://mathcore.dev/human-style-writer): A browser-based linter that audits prose for 10 mechanical tells in AI-generated writing: flat sentence rhythm (low burstiness), uniform paragraphs, alignment buzzwords (delve, pivotal, nuanced, seamless), filler openers, contrastive loops ("not just X, but Y"), trailing participles, heavy signposting (Moreover, Furthermore), em-dash overuse, nominalizations (utilization, implementation), and forced adjective triads. Runs entirely in the browser — nothing is sent anywhere. Supports four profiles: default, technical, fiction, and strict. A Python CLI version with structured JSON output and a full 106-point rubric is available on GitHub at https://github.com/sHARMA29IND/human-style-writer.
+
+## Products in development
+
+### Yuga
+- [yuga](https://mathcore.dev/yuga): A peer-to-peer online RPG set in a world inspired by Indian mythology. Players connect directly to each other — no central game server. Every game rule runs in a deterministic simulation so any player's result can be independently replayed and verified. Rewards are granted only after that replay confirms them. Purchases are cosmetic only; no pay-to-win. The game rules, signed networking, replay checking, and account settlement are built and tested. A first playable area runs on PC. Android builds, the closed beta, and story content are still in progress. No release date yet. Planned platforms: PC and Android.
