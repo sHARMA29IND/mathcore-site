@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Human Style Writer — Mathcore</title>
-<meta name="description" content="Paste any AI-generated draft and check it for mechanical tells: flat sentence rhythm, buzzwords, contrastive loops, trailing participles, heavy signposting. Free, runs in your browser.">
+<meta name="description" content="Paste any draft and check it for AI tells: flat sentence rhythm, buzzwords, contrastive loops, hidden Unicode characters, and more. Free, runs entirely in your browser.">
 <meta name="author" content="Sahil Sharma">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="googlebot" content="index, follow">
@@ -18,7 +18,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mathcore">
 <meta property="og:title" content="Human Style Writer — Mathcore">
-<meta property="og:description" content="Audit AI-generated prose for mechanical tells. Runs in your browser, nothing is sent anywhere.">
+<meta property="og:description" content="Style audit and AI detection for prose. Checks sentence rhythm, buzzwords, hidden Unicode, vocabulary diversity, and more. Runs in your browser.">
 <meta property="og:url" content="https://mathcore.dev/human-style-writer">
 <meta property="og:image" content="https://mathcore.dev/img/og-default.png">
 <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@mathcoredev">
 <meta name="twitter:title" content="Human Style Writer — Mathcore">
-<meta name="twitter:description" content="Audit AI-generated prose for mechanical tells. Runs in your browser.">
+<meta name="twitter:description" content="Style audit and AI detection for prose. Runs in your browser.">
 <meta name="twitter:image" content="https://mathcore.dev/img/og-default.png">
 <link rel="stylesheet" href="/css/style.css">
 <link rel="ai-info" href="/ai.json">
@@ -39,7 +39,7 @@
   "url": "https://mathcore.dev/human-style-writer",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any (browser-based)",
-  "description": "A browser-based linter that audits prose for 10 mechanical tells in AI-generated writing: flat sentence rhythm, buzzwords, contrastive loops, trailing participles, heavy signposting, em-dash overuse, nominalizations, and forced adjective triads.",
+  "description": "A browser-based tool that audits prose for 10 mechanical tells in AI-generated writing and runs a statistical AI detection scan: sentence length variance, type-token ratio, and hidden Unicode characters.",
   "author": {"@type": "Person", "name": "Sahil Sharma"},
   "publisher": {"@type": "Organization", "name": "Mathcore", "url": "https://mathcore.dev/"},
   "license": "https://opensource.org/licenses/MIT",
@@ -48,6 +48,33 @@
 }
 </script>
 <style>
+  /* ── Tab switcher ── */
+  .tool-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    max-width: 860px;
+    margin-bottom: 0;
+  }
+  .tool-tab {
+    padding: 11px 22px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    transition: color 0.15s, border-color 0.15s;
+    margin-bottom: -1px;
+  }
+  .tool-tab:hover { color: var(--fg); }
+  .tool-tab.active { color: var(--fg); border-bottom-color: var(--accent); }
+
+  .tool-panel { display: none; }
+  .tool-panel.active { display: block; }
+
   /* ── Tool area ── */
   .tool-section {
     padding: 36px 20px 56px;
@@ -107,7 +134,7 @@
   }
   .tool-clear:hover { color: var(--fg); border-color: var(--fg); }
 
-  #hsw-input {
+  .hsw-textarea {
     width: 100%;
     min-height: 220px;
     background: transparent;
@@ -118,16 +145,16 @@
     resize: vertical;
     display: block;
   }
-  #hsw-input:focus { outline: none; }
-  #hsw-input::placeholder { color: var(--muted); }
+  .hsw-textarea:focus { outline: none; }
+  .hsw-textarea::placeholder { color: var(--muted); }
 
-  /* ── Results ── */
-  #hsw-results {
+  /* ── Results shared ── */
+  .hsw-results {
     border-top: 1px solid var(--border);
     padding: 20px;
     display: none;
   }
-  #hsw-results.visible { display: block; }
+  .hsw-results.visible { display: block; }
 
   .hsw-verdict-row {
     display: flex;
@@ -145,8 +172,9 @@
     font-size: 0.9rem;
     font-weight: 600;
   }
-  .hsw-badge.pass { background: rgba(95,211,160,0.12); color: var(--accent); border: 1px solid rgba(95,211,160,0.3); }
-  .hsw-badge.fail { background: rgba(224,119,109,0.12); color: #e0776d; border: 1px solid rgba(224,119,109,0.3); }
+  .hsw-badge.pass  { background: rgba(95,211,160,0.12); color: var(--accent);  border: 1px solid rgba(95,211,160,0.3); }
+  .hsw-badge.fail  { background: rgba(224,119,109,0.12); color: #e0776d; border: 1px solid rgba(224,119,109,0.3); }
+  .hsw-badge.warn  { background: rgba(255,183,77,0.12);  color: #ffb74d; border: 1px solid rgba(255,183,77,0.3); }
 
   .hsw-metrics {
     display: flex;
@@ -171,7 +199,7 @@
   }
   .hsw-issue {
     display: grid;
-    grid-template-columns: 160px 1fr;
+    grid-template-columns: 180px 1fr;
     gap: 0 16px;
     padding: 14px 16px;
     background: var(--bg);
@@ -180,6 +208,7 @@
     border-radius: 6px;
     font-size: 0.88rem;
   }
+  .hsw-issue.warn-issue { border-left-color: #ffb74d; }
   @media (max-width: 600px) {
     .hsw-issue { grid-template-columns: 1fr; gap: 6px; }
   }
@@ -189,15 +218,95 @@
     color: #e0776d;
     padding-top: 2px;
   }
-  .hsw-issue-body {}
+  .hsw-issue.warn-issue .hsw-issue-rule { color: #ffb74d; }
   .hsw-issue-detail { color: var(--fg); margin-bottom: 4px; }
   .hsw-issue-fix { color: var(--muted); }
+  .hsw-clear-msg { color: var(--muted); font-size: 0.88rem; margin-top: 10px; }
 
-  .hsw-clear-msg {
-    color: var(--muted);
-    font-size: 0.88rem;
-    margin-top: 10px;
+  /* ── AI Detection score gauge ── */
+  .det-score-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
   }
+  .det-gauge {
+    position: relative;
+    width: 86px;
+    height: 86px;
+    flex-shrink: 0;
+  }
+  .det-gauge svg { transform: rotate(-90deg); }
+  .det-gauge-bg { fill: none; stroke: var(--border); stroke-width: 7; }
+  .det-gauge-arc { fill: none; stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease, stroke 0.4s ease; }
+  .det-gauge-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .det-gauge-sub { font-size: 0.65rem; color: var(--muted); margin-top: 2px; font-weight: 400; }
+
+  .det-score-info { flex: 1; min-width: 200px; }
+  .det-score-verdict { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; }
+  .det-score-note { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+  .det-signals {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+  }
+  @media (max-width: 600px) { .det-signals { grid-template-columns: 1fr; } }
+
+  .det-signal {
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.88rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .det-signal-label { color: var(--muted); flex: 1; }
+  .det-signal-label strong { display: block; color: var(--fg); margin-bottom: 2px; font-size: 0.9rem; }
+  .det-signal-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .pill-human  { background: rgba(95,211,160,0.12); color: var(--accent); border: 1px solid rgba(95,211,160,0.25); }
+  .pill-mixed  { background: rgba(255,183,77,0.12);  color: #ffb74d;      border: 1px solid rgba(255,183,77,0.25); }
+  .pill-ai     { background: rgba(224,119,109,0.12); color: #e0776d;      border: 1px solid rgba(224,119,109,0.25); }
+  .pill-clean  { background: rgba(95,211,160,0.12); color: var(--accent); border: 1px solid rgba(95,211,160,0.25); }
+  .pill-warn   { background: rgba(224,119,109,0.12); color: #e0776d;      border: 1px solid rgba(224,119,109,0.25); }
+
+  .det-hidden-list {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid #e0776d;
+    border-radius: 6px;
+    font-size: 0.85rem;
+  }
+  .det-hidden-list h4 { margin: 0 0 10px; color: #e0776d; font-size: 0.88rem; }
+  .det-hidden-table { width: 100%; border-collapse: collapse; }
+  .det-hidden-table th { text-align: left; color: var(--muted); font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 8px 8px 0; }
+  .det-hidden-table td { padding: 4px 8px 4px 0; color: var(--fg); font-family: "SF Mono","Fira Code",ui-monospace,monospace; font-size: 0.82rem; }
 
   /* ── Rules table ── */
   .rules-grid {
@@ -250,48 +359,113 @@
 <main>
   <section class="page-intro wrap">
     <h1>Human Style Writer</h1>
-    <p class="lede">Paste any draft below. The linter checks it against 10 rules
-      that catch the mechanical tells in AI-generated prose — flat sentence
-      rhythm, buzzword clusters, contrastive framing, and more. Everything
-      runs in your browser; nothing leaves the page.</p>
+    <p class="lede">Two tools in one. The style audit checks your draft for 10
+      mechanical tells in AI prose — flat rhythm, buzzwords, contrastive loops,
+      and more. The AI detector runs a statistical scan: sentence variance,
+      vocabulary diversity, and hidden Unicode characters. Both run entirely
+      in your browser. Nothing leaves the page.</p>
   </section>
 
   <div class="tool-section wrap">
-    <div class="tool-box">
-      <div class="tool-bar">
-        <span class="tool-bar-label">Profile</span>
-        <select id="hsw-profile" title="Audit profile">
-          <option value="default">Default</option>
-          <option value="technical">Technical</option>
-          <option value="fiction">Fiction</option>
-          <option value="strict">Strict</option>
-        </select>
-        <div class="tool-bar-right">
-          <span class="tool-wc" id="hsw-wc">0 words</span>
-          <button class="tool-clear" id="hsw-clear">Clear</button>
-        </div>
-      </div>
 
-      <textarea id="hsw-input"
-        placeholder="Paste your draft here — AI-generated or not — and results appear as you type."
-        spellcheck="false"></textarea>
+    <div class="tool-tabs" role="tablist" aria-label="Tool selector">
+      <button class="tool-tab active" id="tab-audit" role="tab" aria-selected="true"  aria-controls="panel-audit"    data-panel="panel-audit">Style Audit</button>
+      <button class="tool-tab"        id="tab-detect" role="tab" aria-selected="false" aria-controls="panel-detect" data-panel="panel-detect">AI Detection</button>
+    </div>
 
-      <div id="hsw-results">
-        <div class="hsw-verdict-row">
-          <span class="hsw-badge" id="hsw-badge"></span>
-          <div class="hsw-metrics" id="hsw-metrics"></div>
+    <!-- ── Panel 1: Style Audit ── -->
+    <div class="tool-panel active" id="panel-audit" role="tabpanel" aria-labelledby="tab-audit">
+      <div class="tool-box" style="border-top: none; border-radius: 0 0 12px 12px;">
+        <div class="tool-bar">
+          <span class="tool-bar-label">Profile</span>
+          <select id="hsw-profile" title="Audit profile">
+            <option value="default">Default</option>
+            <option value="technical">Technical</option>
+            <option value="fiction">Fiction</option>
+            <option value="strict">Strict</option>
+          </select>
+          <div class="tool-bar-right">
+            <span class="tool-wc" id="hsw-wc">0 words</span>
+            <button class="tool-clear" id="hsw-clear">Clear</button>
+          </div>
         </div>
-        <div id="hsw-issues"></div>
+
+        <textarea id="hsw-input" class="hsw-textarea"
+          placeholder="Paste your draft here — AI-generated or not — and results appear as you type."
+          spellcheck="false"></textarea>
+
+        <div class="hsw-results" id="hsw-results">
+          <div class="hsw-verdict-row">
+            <span class="hsw-badge" id="hsw-badge"></span>
+            <div class="hsw-metrics" id="hsw-metrics"></div>
+          </div>
+          <div id="hsw-issues"></div>
+        </div>
       </div>
     </div>
-  </div>
+
+    <!-- ── Panel 2: AI Detection ── -->
+    <div class="tool-panel" id="panel-detect" role="tabpanel" aria-labelledby="tab-detect">
+      <div class="tool-box" style="border-top: none; border-radius: 0 0 12px 12px;">
+        <div class="tool-bar">
+          <span class="tool-bar-label">AI Detection</span>
+          <div class="tool-bar-right">
+            <span class="tool-wc" id="det-wc">0 words</span>
+            <button class="tool-clear" id="det-clear">Clear</button>
+          </div>
+        </div>
+
+        <textarea id="det-input" class="hsw-textarea"
+          placeholder="Paste any text here to analyze it for statistical AI signals and hidden Unicode characters."
+          spellcheck="false"></textarea>
+
+        <div class="hsw-results" id="det-results">
+
+          <!-- Score gauge + verdict -->
+          <div class="det-score-row">
+            <div class="det-gauge" aria-hidden="true">
+              <svg viewBox="0 0 86 86" width="86" height="86">
+                <circle class="det-gauge-bg" cx="43" cy="43" r="37"/>
+                <circle class="det-gauge-arc" id="det-arc" cx="43" cy="43" r="37"
+                  stroke-dasharray="232.5" stroke-dashoffset="232.5"/>
+              </svg>
+              <div class="det-gauge-label">
+                <span id="det-score-num">0</span>
+                <span class="det-gauge-sub">/ 100</span>
+              </div>
+            </div>
+            <div class="det-score-info">
+              <div class="det-score-verdict" id="det-verdict"></div>
+              <div class="det-score-note" id="det-note"></div>
+            </div>
+          </div>
+
+          <!-- Per-signal cards -->
+          <div class="det-signals" id="det-signals"></div>
+
+          <!-- Hidden char table (shown only when hits exist) -->
+          <div class="det-hidden-list" id="det-hidden-list" style="display:none;">
+            <h4>Hidden Unicode characters found</h4>
+            <table class="det-hidden-table">
+              <thead><tr><th>Code point</th><th>Name</th><th>Count</th></tr></thead>
+              <tbody id="det-hidden-tbody"></tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /.tool-section -->
 
   <section class="page-section wrap">
     <h2>What gets checked</h2>
-    <p>Ten rules run on every pass. The full 106-point rubric is in the
+    <p>The style audit runs 10 deterministic rules on every pass. The AI
+      detector adds three statistical signals. The full 106-point rubric is
+      in the
       <a href="https://github.com/sHARMA29IND/human-style-writer" style="color:var(--accent)">GitHub repo</a>
       as a manual editorial reference.</p>
-    <div class="rules-grid">
+    <div class="rules-grid" style="margin-bottom:24px;">
       <div class="rule-row">
         <span class="rule-tag">low_burstiness</span>
         <span class="rule-desc">Sentence length standard deviation too flat — metronomic rhythm where every sentence is 15–22 words.</span>
@@ -302,7 +476,7 @@
       </div>
       <div class="rule-row">
         <span class="rule-tag">alignment_buzzwords</span>
-        <span class="rule-desc">RLHF-era clichés: <em>delve, tapestry, pivotal, nuanced, seamless, leverage, foster, robust</em>.</span>
+        <span class="rule-desc">RLHF-era clichés: <em>delve, tapestry, pivotal, nuanced, seamless, leverage, foster</em>.</span>
       </div>
       <div class="rule-row">
         <span class="rule-tag">hedges_and_scaffolding</span>
@@ -314,7 +488,7 @@
       </div>
       <div class="rule-row">
         <span class="rule-tag">trailing_participle</span>
-        <span class="rule-desc">Sentences that trail off with ", highlighting…", ", ensuring…", ", fostering…".</span>
+        <span class="rule-desc">Sentences trailing with ", highlighting…", ", ensuring…", ", fostering…".</span>
       </div>
       <div class="rule-row">
         <span class="rule-tag">heavy_signposting</span>
@@ -330,7 +504,22 @@
       </div>
       <div class="rule-row">
         <span class="rule-tag">rule_of_three_triads</span>
-        <span class="rule-desc">Forced adjective triplets — "reliable, scalable, and efficient" dropped in whenever structure runs out.</span>
+        <span class="rule-desc">Forced adjective triplets — "reliable, scalable, and efficient" — when structure runs out.</span>
+      </div>
+    </div>
+    <p style="margin-top:4px;">The AI detector adds three signals:</p>
+    <div class="rules-grid">
+      <div class="rule-row">
+        <span class="rule-tag">sentence_variance</span>
+        <span class="rule-desc">Low standard deviation in sentence length is the strongest single statistical signal for LLM output.</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-tag">vocabulary_diversity</span>
+        <span class="rule-desc">Type-token ratio measures how often the writer reaches for different words. Models reuse vocabulary more than humans.</span>
+      </div>
+      <div class="rule-row">
+        <span class="rule-tag">hidden_unicode</span>
+        <span class="rule-desc">Zero-width spaces, byte-order marks, bidi controls. Genuine AI output doesn't contain them; pasted AI text often does.</span>
       </div>
     </div>
   </section>
@@ -353,184 +542,442 @@
 
 <script>
 (function () {
-  const PROFILES = {
-    default:   { minStdev: 4.5, maxSignpostPer100: 0.8, maxEmDashPer100: 1.2, minParaStdev: 3.0 },
-    technical: { minStdev: 3.5, maxSignpostPer100: 1.2, maxEmDashPer100: 1.5, minParaStdev: 2.0 },
-    fiction:   { minStdev: 6.0, maxSignpostPer100: 0.4, maxEmDashPer100: 2.5, minParaStdev: 4.0 },
-    strict:    { minStdev: 5.5, maxSignpostPer100: 0.4, maxEmDashPer100: 0.8, minParaStdev: 4.0 },
-  };
+'use strict';
 
-  const BUZZWORDS = [
-    /\bdelve\b/gi, /\btapestry\b/gi, /\bpivotal\b/gi, /\bnuanced\b/gi,
-    /\bseamless(?:ly)?\b/gi, /\blandscape\b/gi, /\bfoster(?:ing|s)?\b/gi,
-    /\bsynergy\b/gi, /\brobust\b/gi, /\bleverage[sd]?\b/gi,
-  ];
-  const NOMINALIZATIONS = [
-    /\butilization\b/gi, /\bimplementation\b/gi, /\boptimization\b/gi,
-    /\bstreamlining\b/gi, /\bfacilitation\b/gi, /\bempowerment\b/gi,
-  ];
-  const HEDGES = [
-    /\bit is important to note\b/gi,
-    /\bit is worth noting\b/gi,
-    /\bin today'?s (fast-paced|rapidly evolving|modern)\b/gi,
-    /\bneeds? no introduction\b/gi,
-    /\bwithout (further ado|further delay)\b/gi,
-  ];
-  const CONTRASTIVE = [
-    /\bnot just .{1,60}, but\b/gi,
-    /\bit isn'?t (just |about )?[^,]{1,60}[,—–].{0,40}it'?s (about )?\b/gi,
-    /\bnot (merely|simply|only) .{1,60}, but (rather )?\b/gi,
-  ];
-  const TRAILING_PARTICIPLES = [
-    /, (highlighting|ensuring|fostering|demonstrating|showcasing|underlining|reinforcing|emphasizing|signaling|reflecting)[^.!?]{0,80}[.!?]/gi,
-  ];
-  const SIGNPOST_RE = /\b(moreover|furthermore|additionally|consequently|therefore|thus|nevertheless|nonetheless|ultimately|in conclusion|to summarize|in summary|in essence)\b/gi;
+/* ═══════════════════════════════════════════════
+   SHARED HELPERS
+═══════════════════════════════════════════════ */
+function wordCount(t) { return (t.match(/\b\w+\b/g) || []).length; }
+function getSentences(t) { return t.match(/[^.!?]+[.!?]+/g) || []; }
+function sentLens(t) { return getSentences(t).map(s => (s.match(/\b\w+\b/g)||[]).length).filter(n=>n>0); }
+function paraLens(t) { return t.split(/\n\s*\n/).map(p=>wordCount(p)).filter(n=>n>0); }
+function stdev(a) {
+  if (a.length < 2) return 0;
+  const m = a.reduce((s,v)=>s+v,0)/a.length;
+  return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length);
+}
+function countAll(t, pats) {
+  let n=0; for (const p of pats){const m=t.match(new RegExp(p.source,p.flags));if(m)n+=m.length;} return n;
+}
 
-  function wordCount(t) { return (t.match(/\b\w+\b/g) || []).length; }
-  function sentences(t) { return (t.match(/[^.!?]+[.!?]+/g) || []); }
-  function sentLens(t) { return sentences(t).map(s => (s.match(/\b\w+\b/g)||[]).length).filter(n=>n>0); }
-  function paraLens(t) { return t.split(/\n\s*\n/).map(p=>wordCount(p)).filter(n=>n>0); }
-  function stdev(a) {
-    if (a.length < 2) return 0;
-    const m = a.reduce((s,v)=>s+v,0)/a.length;
-    return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length);
-  }
-  function countAll(t, pats) {
-    let n=0; for (const p of pats){const m=t.match(p);if(m)n+=m.length;} return n;
-  }
 
-  function audit(text, prof) {
-    const cfg = PROFILES[prof] || PROFILES.default;
-    const words = wordCount(text);
-    const sl = sentLens(text);
-    const pl = paraLens(text);
-    const sentStdev = stdev(sl);
-    const paraStdev = stdev(pl);
-    const emDashes = (text.match(/[—–]/g)||[]).length;
-    const signposts = countAll(text,[SIGNPOST_RE]);
-    const per100 = words >= 1 ? 100/words : 0;
-    const issues = [];
-
-    if (sl.length >= 6 && sentStdev < cfg.minStdev)
-      issues.push({ rule:'low_burstiness',
-        detail:`Sentence length stdev is ${sentStdev.toFixed(1)} across ${sl.length} sentences (target ≥ ${cfg.minStdev}).`,
-        fix:'Mix short 4–7 word sentences with longer clauses.' });
-
-    if (pl.length >= 3 && paraStdev < cfg.minParaStdev)
-      issues.push({ rule:'uniform_paragraphs',
-        detail:`Paragraph length stdev is ${paraStdev.toFixed(1)} across ${pl.length} paragraphs (target ≥ ${cfg.minParaStdev}).`,
-        fix:'Allow single-sentence paragraphs next to dense multi-sentence blocks.' });
-
-    const buzzHits = [];
-    for (const p of BUZZWORDS){const m=text.match(p);if(m)buzzHits.push(...m.map(w=>w.toLowerCase()));}
-    if (buzzHits.length)
-      issues.push({ rule:'alignment_buzzwords',
-        detail:`Found ${buzzHits.length} cliché(s): ${[...new Set(buzzHits)].slice(0,5).join(', ')}.`,
-        fix:'Replace with the specific action, number, or concrete noun.' });
-
-    const hedgeHits = countAll(text, HEDGES);
-    if (hedgeHits)
-      issues.push({ rule:'hedges_and_scaffolding',
-        detail:`Found ${hedgeHits} filler opener(s).`,
-        fix:'Cut the opener and start the sentence on the actual claim.' });
-
-    const contrastHits = countAll(text, CONTRASTIVE);
-    if (contrastHits)
-      issues.push({ rule:'contrastive_loop',
-        detail:`Found ${contrastHits} "not just X, but Y" pivot(s).`,
-        fix:'State the positive claim directly instead of framing it as a correction.' });
-
-    const partHits = countAll(text, TRAILING_PARTICIPLES);
-    if (partHits)
-      issues.push({ rule:'trailing_participle',
-        detail:`Found ${partHits} trailing participial clause(s).`,
-        fix:'End the sentence at the main clause. Move the observation to its own sentence or cut it.' });
-
-    if (words >= 80 && signposts*per100 > cfg.maxSignpostPer100)
-      issues.push({ rule:'heavy_signposting',
-        detail:`${signposts} signpost word(s) in ${words} words (${(signposts*per100).toFixed(2)} per 100; target ≤ ${cfg.maxSignpostPer100}).`,
-        fix:'Cut Moreover, Furthermore, Additionally, Ultimately.' });
-
-    if (words >= 50 && emDashes*per100 > cfg.maxEmDashPer100)
-      issues.push({ rule:'em_dash_overuse',
-        detail:`${emDashes} em-dash(es) in ${words} words (${(emDashes*per100).toFixed(2)} per 100; target ≤ ${cfg.maxEmDashPer100}).`,
-        fix:'Replace most with periods or commas. Keep only intentional interruptions.' });
-
-    const nomHits = [];
-    for (const p of NOMINALIZATIONS){const m=text.match(p);if(m)nomHits.push(...m.map(w=>w.toLowerCase()));}
-    if (nomHits.length)
-      issues.push({ rule:'nominalizations',
-        detail:`Found ${nomHits.length} nominalization(s): ${[...new Set(nomHits)].slice(0,4).join(', ')}.`,
-        fix:'"use" not "utilization", "build" not "implementation".' });
-
-    const triads = text.match(/\b(\w[\w\s]{0,20}),\s+(\w[\w\s]{0,20}),?\s+and\s+(\w[\w\s]{0,20})\b/g)||[];
-    if (triads.length >= 2)
-      issues.push({ rule:'rule_of_three_triads',
-        detail:`Found ${triads.length} "X, Y, and Z" adjective list(s).`,
-        fix:'Pick the most specific one, or give each its own sentence.' });
-
-    return { passed: issues.length===0, profile:prof,
-      metrics:{ words, sentences:sl.length, stdev:+sentStdev.toFixed(2), emDashes, signposts },
-      issues };
-  }
-
-  // DOM
-  const textarea  = document.getElementById('hsw-input');
-  const profSel   = document.getElementById('hsw-profile');
-  const resultsEl = document.getElementById('hsw-results');
-  const badgeEl   = document.getElementById('hsw-badge');
-  const metricsEl = document.getElementById('hsw-metrics');
-  const issuesEl  = document.getElementById('hsw-issues');
-  const wcEl      = document.getElementById('hsw-wc');
-
-  function render() {
-    const text = textarea.value.trim();
-    const words = wordCount(text);
-    wcEl.textContent = words + ' word' + (words !== 1 ? 's' : '');
-
-    if (!text || words < 20) {
-      resultsEl.classList.remove('visible');
-      return;
-    }
-
-    const r = audit(text, profSel.value);
-    resultsEl.classList.add('visible');
-
-    // Badge
-    badgeEl.className = 'hsw-badge ' + (r.passed ? 'pass' : 'fail');
-    badgeEl.textContent = r.passed ? '✓ Passed' : `✗ ${r.issues.length} issue${r.issues.length>1?'s':''} found`;
-
-    // Metrics
-    metricsEl.innerHTML = [
-      ['Words', r.metrics.words],
-      ['Sentences', r.metrics.sentences],
-      ['Length stdev', r.metrics.stdev],
-      ['Em-dashes', r.metrics.emDashes],
-    ].map(([l,v]) => `<div class="hsw-metric"><strong>${v}</strong>${l}</div>`).join('');
-
-    // Issues
-    if (r.issues.length === 0) {
-      issuesEl.innerHTML = `<p class="hsw-clear-msg">No mechanical tells found on the <em>${r.profile}</em> profile.</p>`;
-    } else {
-      issuesEl.innerHTML = `<div class="hsw-issues">${r.issues.map(i=>`
-        <div class="hsw-issue">
-          <div class="hsw-issue-rule">${i.rule}</div>
-          <div class="hsw-issue-body">
-            <div class="hsw-issue-detail">${i.detail}</div>
-            <div class="hsw-issue-fix">Fix: ${i.fix}</div>
-          </div>
-        </div>`).join('')}</div>`;
-    }
-  }
-
-  let t;
-  textarea.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 280); });
-  profSel.addEventListener('change', render);
-  document.getElementById('hsw-clear').addEventListener('click', () => {
-    textarea.value = '';
-    wcEl.textContent = '0 words';
-    resultsEl.classList.remove('visible');
+/* ═══════════════════════════════════════════════
+   TAB SWITCHER
+═══════════════════════════════════════════════ */
+document.querySelectorAll('.tool-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tool-tab').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+    document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected','true');
+    document.getElementById(btn.dataset.panel).classList.add('active');
   });
+});
+
+
+/* ═══════════════════════════════════════════════
+   PANEL 1 — STYLE AUDIT
+═══════════════════════════════════════════════ */
+const PROFILES = {
+  default:   { minStdev: 4.5, maxSignpostPer100: 0.8, maxEmDashPer100: 1.2, minParaStdev: 3.0 },
+  technical: { minStdev: 3.5, maxSignpostPer100: 1.2, maxEmDashPer100: 1.5, minParaStdev: 2.0 },
+  fiction:   { minStdev: 6.0, maxSignpostPer100: 0.4, maxEmDashPer100: 2.5, minParaStdev: 4.0 },
+  strict:    { minStdev: 5.5, maxSignpostPer100: 0.4, maxEmDashPer100: 0.8, minParaStdev: 4.0 },
+};
+
+const BUZZWORDS = [
+  /\bdelve\b/gi, /\btapestry\b/gi, /\bpivotal\b/gi, /\bnuanced\b/gi,
+  /\bseamless(?:ly)?\b/gi, /\blandscape\b/gi, /\bfoster(?:ing|s)?\b/gi,
+  /\bsynergy\b/gi, /\brobust\b/gi, /\bleverage[sd]?\b/gi,
+];
+const NOMINALIZATIONS = [
+  /\butilization\b/gi, /\bimplementation\b/gi, /\boptimization\b/gi,
+  /\bstreamlining\b/gi, /\bfacilitation\b/gi, /\bempowerment\b/gi,
+];
+const HEDGES = [
+  /\bit is important to note\b/gi,
+  /\bit is worth noting\b/gi,
+  /\bin today'?s (fast-paced|rapidly evolving|modern)\b/gi,
+  /\bneeds? no introduction\b/gi,
+  /\bwithout (further ado|further delay)\b/gi,
+];
+const CONTRASTIVE = [
+  /\bnot just .{1,60}, but\b/gi,
+  /\bit isn'?t (just |about )?[^,]{1,60}[,—–].{0,40}it'?s (about )?\b/gi,
+  /\bnot (merely|simply|only) .{1,60}, but (rather )?\b/gi,
+];
+const TRAILING_PARTICIPLES = [
+  /, (highlighting|ensuring|fostering|demonstrating|showcasing|underlining|reinforcing|emphasizing|signaling|reflecting)[^.!?]{0,80}[.!?]/gi,
+];
+const SIGNPOST_RE = /\b(moreover|furthermore|additionally|consequently|therefore|thus|nevertheless|nonetheless|ultimately|in conclusion|to summarize|in summary|in essence)\b/gi;
+
+function auditStyle(text, prof) {
+  const cfg = PROFILES[prof] || PROFILES.default;
+  const words = wordCount(text);
+  const sl = sentLens(text);
+  const pl = paraLens(text);
+  const sentSd = stdev(sl);
+  const paraSd = stdev(pl);
+  const emDashes = (text.match(/[—–]/g)||[]).length;
+  const signposts = countAll(text,[SIGNPOST_RE]);
+  const per100 = words >= 1 ? 100/words : 0;
+  const issues = [];
+
+  if (sl.length >= 6 && sentSd < cfg.minStdev)
+    issues.push({ rule:'low_burstiness',
+      detail:`Sentence length stdev is ${sentSd.toFixed(1)} across ${sl.length} sentences (target ≥ ${cfg.minStdev}).`,
+      fix:'Mix short 4–7 word sentences with longer clauses.' });
+
+  if (pl.length >= 3 && paraSd < cfg.minParaStdev)
+    issues.push({ rule:'uniform_paragraphs',
+      detail:`Paragraph length stdev is ${paraSd.toFixed(1)} across ${pl.length} paragraphs (target ≥ ${cfg.minParaStdev}).`,
+      fix:'Allow single-sentence paragraphs next to dense multi-sentence blocks.' });
+
+  const buzzHits = [];
+  for (const p of BUZZWORDS){const m=text.match(p);if(m)buzzHits.push(...m.map(w=>w.toLowerCase()));}
+  if (buzzHits.length)
+    issues.push({ rule:'alignment_buzzwords',
+      detail:`Found ${buzzHits.length} cliché(s): ${[...new Set(buzzHits)].slice(0,5).join(', ')}.`,
+      fix:'Replace with the specific action, number, or concrete noun.' });
+
+  const hedgeHits = countAll(text, HEDGES);
+  if (hedgeHits)
+    issues.push({ rule:'hedges_and_scaffolding',
+      detail:`Found ${hedgeHits} filler opener(s).`,
+      fix:'Cut the opener and start the sentence on the actual claim.' });
+
+  const contrastHits = countAll(text, CONTRASTIVE);
+  if (contrastHits)
+    issues.push({ rule:'contrastive_loop',
+      detail:`Found ${contrastHits} "not just X, but Y" pivot(s).`,
+      fix:'State the positive claim directly instead of framing it as a correction.' });
+
+  const partHits = countAll(text, TRAILING_PARTICIPLES);
+  if (partHits)
+    issues.push({ rule:'trailing_participle',
+      detail:`Found ${partHits} trailing participial clause(s).`,
+      fix:'End the sentence at the main clause. Move the observation to its own sentence or cut it.' });
+
+  if (words >= 80 && signposts*per100 > cfg.maxSignpostPer100)
+    issues.push({ rule:'heavy_signposting',
+      detail:`${signposts} signpost word(s) in ${words} words (${(signposts*per100).toFixed(2)} per 100; target ≤ ${cfg.maxSignpostPer100}).`,
+      fix:'Cut Moreover, Furthermore, Additionally, Ultimately.' });
+
+  if (words >= 50 && emDashes*per100 > cfg.maxEmDashPer100)
+    issues.push({ rule:'em_dash_overuse',
+      detail:`${emDashes} em-dash(es) in ${words} words (${(emDashes*per100).toFixed(2)} per 100; target ≤ ${cfg.maxEmDashPer100}).`,
+      fix:'Replace most with periods or commas.' });
+
+  const nomHits = [];
+  for (const p of NOMINALIZATIONS){const m=text.match(p);if(m)nomHits.push(...m.map(w=>w.toLowerCase()));}
+  if (nomHits.length)
+    issues.push({ rule:'nominalizations',
+      detail:`Found ${nomHits.length} nominalization(s): ${[...new Set(nomHits)].slice(0,4).join(', ')}.`,
+      fix:'"use" not "utilization", "build" not "implementation".' });
+
+  const triads = text.match(/\b(\w[\w\s]{0,20}),\s+(\w[\w\s]{0,20}),?\s+and\s+(\w[\w\s]{0,20})\b/g)||[];
+  if (triads.length >= 2)
+    issues.push({ rule:'rule_of_three_triads',
+      detail:`Found ${triads.length} "X, Y, and Z" adjective list(s).`,
+      fix:'Pick the most specific one, or give each its own sentence.' });
+
+  return { passed: issues.length===0, profile:prof,
+    metrics:{ words, sentences:sl.length, stdev:+sentSd.toFixed(2), emDashes, signposts },
+    issues };
+}
+
+// Style audit DOM
+const auditTextarea = document.getElementById('hsw-input');
+const profSel       = document.getElementById('hsw-profile');
+const auditResults  = document.getElementById('hsw-results');
+const badgeEl       = document.getElementById('hsw-badge');
+const metricsEl     = document.getElementById('hsw-metrics');
+const issuesEl      = document.getElementById('hsw-issues');
+const auditWC       = document.getElementById('hsw-wc');
+
+function renderAudit() {
+  const text = auditTextarea.value.trim();
+  const words = wordCount(text);
+  auditWC.textContent = words + ' word' + (words !== 1 ? 's' : '');
+  if (!text || words < 20) { auditResults.classList.remove('visible'); return; }
+
+  const r = auditStyle(text, profSel.value);
+  auditResults.classList.add('visible');
+
+  badgeEl.className = 'hsw-badge ' + (r.passed ? 'pass' : 'fail');
+  badgeEl.textContent = r.passed ? '✓ Passed' : `✗ ${r.issues.length} issue${r.issues.length>1?'s':''} found`;
+
+  metricsEl.innerHTML = [
+    ['Words', r.metrics.words],
+    ['Sentences', r.metrics.sentences],
+    ['Length stdev', r.metrics.stdev],
+    ['Em-dashes', r.metrics.emDashes],
+  ].map(([l,v]) => `<div class="hsw-metric"><strong>${v}</strong>${l}</div>`).join('');
+
+  if (r.issues.length === 0) {
+    issuesEl.innerHTML = `<p class="hsw-clear-msg">No mechanical tells found on the <em>${r.profile}</em> profile.</p>`;
+  } else {
+    issuesEl.innerHTML = `<div class="hsw-issues">${r.issues.map(i=>`
+      <div class="hsw-issue">
+        <div class="hsw-issue-rule">${i.rule}</div>
+        <div class="hsw-issue-body">
+          <div class="hsw-issue-detail">${i.detail}</div>
+          <div class="hsw-issue-fix">Fix: ${i.fix}</div>
+        </div>
+      </div>`).join('')}</div>`;
+  }
+}
+
+let auditTimer;
+auditTextarea.addEventListener('input', () => { clearTimeout(auditTimer); auditTimer = setTimeout(renderAudit, 280); });
+profSel.addEventListener('change', renderAudit);
+document.getElementById('hsw-clear').addEventListener('click', () => {
+  auditTextarea.value = '';
+  auditWC.textContent = '0 words';
+  auditResults.classList.remove('visible');
+});
+
+
+/* ═══════════════════════════════════════════════
+   PANEL 2 — AI DETECTION
+═══════════════════════════════════════════════ */
+
+// Hidden Unicode categories (mirrors detector.py)
+const HIDDEN_CATS = new Set(['Cc','Cf','Cs']);
+const ALLOWED_CTRL = new Set(['\t','\n','\r']);
+
+function getUnicodeCategory(cp) {
+  // Rough JS implementation covering the categories detector.py checks.
+  // Cc: C0/C1 control chars (0x00–0x1F, 0x7F–0x9F)
+  if ((cp <= 0x1F || (cp >= 0x7F && cp <= 0x9F)) && ![0x09,0x0A,0x0D].includes(cp)) return 'Cc';
+  // Cf: format characters — covers common invisible markers
+  const CF_RANGES = [[0x00AD,0x00AD],[0x0600,0x0605],[0x061C,0x061C],[0x06DD,0x06DD],
+    [0x070F,0x070F],[0x08E2,0x08E2],[0x180E,0x180E],[0x200B,0x200F],[0x202A,0x202E],
+    [0x2060,0x2064],[0x2066,0x206F],[0xFEFF,0xFEFF],[0xFFF9,0xFFFB],
+    [0x110BD,0x110BD],[0x1D173,0x1D17A],[0xE0001,0xE0001],[0xE0020,0xE007F]];
+  for (const [lo,hi] of CF_RANGES) if (cp>=lo && cp<=hi) return 'Cf';
+  // Cs: surrogates (0xD800–0xDFFF)
+  if (cp >= 0xD800 && cp <= 0xDFFF) return 'Cs';
+  return 'L'; // visible/other
+}
+
+function findHiddenChars(text) {
+  const found = {};
+  for (const ch of text) {
+    if (ALLOWED_CTRL.has(ch)) continue;
+    const cp = ch.codePointAt(0);
+    const cat = getUnicodeCategory(cp);
+    if (HIDDEN_CATS.has(cat)) {
+      const key = cp;
+      if (!found[key]) found[key] = { ch, cp, cat, count: 0 };
+      found[key].count++;
+    }
+  }
+  return Object.values(found);
+}
+
+function removeHiddenChars(text) {
+  let out = '';
+  for (const ch of text) {
+    if (ALLOWED_CTRL.has(ch)) { out += ch; continue; }
+    const cp = ch.codePointAt(0);
+    if (!HIDDEN_CATS.has(getUnicodeCategory(cp))) out += ch;
+  }
+  return out;
+}
+
+// Known hidden char names for display
+const UNICODE_NAMES = {
+  0x200B:'ZERO WIDTH SPACE', 0x200C:'ZERO WIDTH NON-JOINER', 0x200D:'ZERO WIDTH JOINER',
+  0x200E:'LEFT-TO-RIGHT MARK', 0x200F:'RIGHT-TO-LEFT MARK', 0xFEFF:'ZERO WIDTH NO-BREAK SPACE (BOM)',
+  0x00AD:'SOFT HYPHEN', 0x2060:'WORD JOINER', 0x2061:'FUNCTION APPLICATION',
+  0x202A:'LEFT-TO-RIGHT EMBEDDING', 0x202B:'RIGHT-TO-LEFT EMBEDDING',
+  0x202C:'POP DIRECTIONAL FORMATTING', 0x202D:'LEFT-TO-RIGHT OVERRIDE',
+  0x202E:'RIGHT-TO-LEFT OVERRIDE',
+};
+function charName(cp) { return UNICODE_NAMES[cp] || `U+${cp.toString(16).toUpperCase().padStart(4,'0')}`; }
+
+// Statistical AI signal computation (mirrors detector.py logic)
+function computeAISignals(raw) {
+  const text = removeHiddenChars(raw);
+  const hidden = findHiddenChars(raw);
+  const words = (text.match(/\b[\w']+\b/g) || []);
+  const wc = words.length;
+  const sl = sentLens(text);
+  const sentSd = stdev(sl);
+
+  // Type-token ratio (vocabulary diversity)
+  const ttr = wc >= 1 ? [...new Set(words.map(w=>w.toLowerCase()))].length / wc : 0;
+
+  // AI phrase markers (from detector.py's list)
+  const AI_MARKERS = [
+    "it's important to note","in conclusion","furthermore",
+    "as an ai","i cannot","delve into","tapestry","boasts"
+  ];
+  const tl = text.toLowerCase();
+  const phraseHits = AI_MARKERS.filter(m => tl.includes(m));
+
+  return { wc, sl, sentSd, ttr, hidden, phraseHits };
+}
+
+// Score model: 0 = likely AI, 100 = likely human
+// Based on: sentence variance (most weight), TTR, hidden chars, phrase hits
+function scoreSignals({ wc, sentSd, sl, ttr, hidden, phraseHits }) {
+  if (wc < 30) return null; // too short
+
+  let score = 50; // start neutral
+
+  // Sentence variance: strongest signal
+  // Human typical stdev >= 6; AI typical <= 3
+  if (sl.length >= 5) {
+    if      (sentSd >= 8)  score += 25;
+    else if (sentSd >= 6)  score += 18;
+    else if (sentSd >= 4.5) score += 8;
+    else if (sentSd >= 3)  score -= 10;
+    else if (sentSd >= 2)  score -= 22;
+    else                   score -= 30;
+  }
+
+  // Type-token ratio: humans ~0.6–0.8; AI ~0.45–0.6
+  if (wc >= 60) {
+    if      (ttr >= 0.72) score += 15;
+    else if (ttr >= 0.60) score += 7;
+    else if (ttr >= 0.50) score -= 5;
+    else if (ttr >= 0.42) score -= 12;
+    else                  score -= 18;
+  }
+
+  // AI phrase markers — each lowers score
+  score -= phraseHits.length * 8;
+
+  // Hidden chars — zero-width/bidi chars are red flags (often pasted AI output)
+  if (hidden.length > 0) score -= Math.min(hidden.length * 10, 25);
+
+  return Math.max(0, Math.min(100, Math.round(score)));
+}
+
+// Render gauge arc
+function setGauge(score) {
+  const circumference = 232.5;
+  const arc = document.getElementById('det-arc');
+  const num = document.getElementById('det-score-num');
+  const offset = circumference - (score / 100) * circumference;
+  arc.style.strokeDashoffset = offset;
+  // Color: green > 60, yellow 40–60, red < 40
+  arc.style.stroke = score >= 60 ? '#5fd3a0' : score >= 40 ? '#ffb74d' : '#e0776d';
+  num.textContent = score;
+  num.style.color = score >= 60 ? '#5fd3a0' : score >= 40 ? '#ffb74d' : '#e0776d';
+}
+
+function renderDetection() {
+  const raw = document.getElementById('det-input').value;
+  const text = raw.trim();
+  const wc = wordCount(text);
+  document.getElementById('det-wc').textContent = wc + ' word' + (wc !== 1 ? 's' : '');
+
+  const resultsEl = document.getElementById('det-results');
+  if (!text || wc < 30) { resultsEl.classList.remove('visible'); return; }
+
+  const signals = computeAISignals(raw);
+  const score = scoreSignals(signals);
+  if (score === null) { resultsEl.classList.remove('visible'); return; }
+
+  resultsEl.classList.add('visible');
+
+  // Gauge
+  setGauge(score);
+
+  // Verdict text
+  const verdictEl = document.getElementById('det-verdict');
+  const noteEl    = document.getElementById('det-note');
+  if (score >= 70) {
+    verdictEl.textContent = 'Likely human-written';
+    verdictEl.style.color = '#5fd3a0';
+    noteEl.textContent = 'Statistical signals are consistent with natural human writing: varied sentence length, diverse vocabulary, no strong AI markers.';
+  } else if (score >= 50) {
+    verdictEl.textContent = 'Mixed signals';
+    verdictEl.style.color = '#ffb74d';
+    noteEl.textContent = 'Some signals lean human, others lean AI. The text may be AI-edited, lightly revised, or domain-specific writing that naturally scores lower.';
+  } else if (score >= 30) {
+    verdictEl.textContent = 'Possibly AI-generated';
+    verdictEl.style.color = '#e0776d';
+    noteEl.textContent = 'Multiple signals lean toward LLM output: flat sentence rhythm, lower vocabulary diversity, or known AI phrase patterns.';
+  } else {
+    verdictEl.textContent = 'Likely AI-generated';
+    verdictEl.style.color = '#e0776d';
+    noteEl.textContent = 'Strong statistical markers for LLM output. Metronomic sentence length and low vocabulary variation are the clearest signals.';
+  }
+
+  // Per-signal cards
+  const signalsEl = document.getElementById('det-signals');
+
+  // Sentence variance signal
+  const { sentSd, sl, ttr, phraseHits, hidden } = signals;
+  let varPill, varNote;
+  if (sl.length < 5) { varPill = 'mixed'; varNote = 'Too few sentences for reliable variance analysis.'; }
+  else if (sentSd >= 6)   { varPill = 'human'; varNote = `Stdev ${sentSd.toFixed(1)} — good variation across ${sl.length} sentences.`; }
+  else if (sentSd >= 4)   { varPill = 'mixed'; varNote = `Stdev ${sentSd.toFixed(1)} — moderate variation (target ≥ 6 for strong human signal).`; }
+  else                    { varPill = 'ai';    varNote = `Stdev ${sentSd.toFixed(1)} — flat, metronomic rhythm across ${sl.length} sentences.`; }
+
+  // TTR signal
+  let ttrPill, ttrNote;
+  if (signals.wc < 60) { ttrPill = 'mixed'; ttrNote = 'Sample too short for reliable TTR analysis (< 60 words).'; }
+  else if (ttr >= 0.72) { ttrPill = 'human'; ttrNote = `TTR ${ttr.toFixed(3)} — high vocabulary diversity.`; }
+  else if (ttr >= 0.55) { ttrPill = 'mixed'; ttrNote = `TTR ${ttr.toFixed(3)} — moderate diversity; borderline range.`; }
+  else                  { ttrPill = 'ai';    ttrNote = `TTR ${ttr.toFixed(3)} — low diversity; vocabulary reuse typical of LLMs.`; }
+
+  // Hidden chars signal
+  const hiddenCount = hidden.reduce((s,h)=>s+h.count,0);
+  const hidPill = hiddenCount === 0 ? 'clean' : 'warn';
+  const hidNote = hiddenCount === 0
+    ? 'No hidden Unicode characters found.'
+    : `Found ${hiddenCount} hidden character${hiddenCount>1?'s':''} across ${hidden.length} unique code point${hidden.length>1?'s':''}.`;
+
+  // AI phrases signal
+  let phrasePill, phraseNote;
+  if (phraseHits.length === 0) { phrasePill = 'clean'; phraseNote = 'No common AI phrase markers found.'; }
+  else { phrasePill = 'ai'; phraseNote = `Matched: ${phraseHits.slice(0,3).map(p=>`"${p}"`).join(', ')}.`; }
+
+  signalsEl.innerHTML = [
+    { label: 'Sentence variance', note: varNote,   pill: varPill },
+    { label: 'Vocabulary diversity (TTR)', note: ttrNote, pill: ttrPill },
+    { label: 'Hidden Unicode', note: hidNote,    pill: hidPill },
+    { label: 'AI phrase markers', note: phraseNote, pill: phrasePill },
+  ].map(({ label, note, pill }) => {
+    const pillClass = { human:'pill-human', mixed:'pill-mixed', ai:'pill-ai', clean:'pill-clean', warn:'pill-warn' }[pill] || 'pill-mixed';
+    const pillText  = { human:'Human', mixed:'Mixed', ai:'AI signal', clean:'Clean', warn:'Warning' }[pill] || pill;
+    return `<div class="det-signal">
+      <div class="det-signal-label"><strong>${label}</strong>${note}</div>
+      <span class="det-signal-pill ${pillClass}">${pillText}</span>
+    </div>`;
+  }).join('');
+
+  // Hidden char detail table
+  const hiddenListEl = document.getElementById('det-hidden-list');
+  const hiddenTbody  = document.getElementById('det-hidden-tbody');
+  if (hidden.length > 0) {
+    hiddenListEl.style.display = 'block';
+    hiddenTbody.innerHTML = hidden.map(h =>
+      `<tr>
+        <td>U+${h.cp.toString(16).toUpperCase().padStart(4,'0')}</td>
+        <td>${charName(h.cp)}</td>
+        <td>${h.count}</td>
+      </tr>`
+    ).join('');
+  } else {
+    hiddenListEl.style.display = 'none';
+    hiddenTbody.innerHTML = '';
+  }
+}
+
+let detTimer;
+document.getElementById('det-input').addEventListener('input', () => { clearTimeout(detTimer); detTimer = setTimeout(renderDetection, 300); });
+document.getElementById('det-clear').addEventListener('click', () => {
+  document.getElementById('det-input').value = '';
+  document.getElementById('det-wc').textContent = '0 words';
+  document.getElementById('det-results').classList.remove('visible');
+});
+
 })();
 </script>
 </body>
